@@ -4,6 +4,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
+from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
@@ -150,3 +151,13 @@ async def test_unload_and_diagnostics(hass):
     assert not any(secret in report for secret in USER.values())
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state is ConfigEntryState.NOT_LOADED
+
+
+async def test_card_is_served(hass, hass_client):
+    await load(hass)
+    client = await hass_client()
+    page = await client.get("/weather_station_5107/card.js")
+    assert page.status == 200
+    assert "weather-station-5107-card" in await page.text()
+    urls = hass.data[DATA_EXTRA_MODULE_URL].urls
+    assert any(url.startswith("/weather_station_5107/card.js?v=") for url in urls)

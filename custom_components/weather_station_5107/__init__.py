@@ -2,14 +2,35 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.const import CONF_DEVICE_ID, CONF_HOST, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.typing import ConfigType
+from homeassistant.loader import async_get_integration
 
-from .const import CONF_LOCAL_KEY, CONF_PROTOCOL
+from .const import CONF_LOCAL_KEY, CONF_PROTOCOL, DOMAIN
 from .coordinator import StationConfigEntry, StationCoordinator
 from .station import Station
 
 PLATFORMS = [Platform.SENSOR]
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+CARD_URL = f"/{DOMAIN}/card.js"
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Make the dashboard card available, with nothing for the user to add."""
+    integration = await async_get_integration(hass, DOMAIN)
+    card = Path(__file__).parent / "frontend" / "card.js"
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(CARD_URL, str(card), True)]
+    )
+    # The version makes browsers fetch the new card after an update.
+    add_extra_js_url(hass, f"{CARD_URL}?v={integration.version}")
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: StationConfigEntry) -> bool:

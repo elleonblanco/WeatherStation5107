@@ -48,6 +48,19 @@ You need [HACS](https://www.hacs.xyz/) and Home Assistant 2026.3 or later.
 Give the station a fixed IP address in your router, so it doesn't move. If it
 does, use **Reconfigure** on the integration.
 
+## The card
+
+<p align="center"><img src="docs/card.png" alt="The card on a summer day, in the rain with a duck under an umbrella, and at night with fireflies." width="100%"></p>
+
+The integration comes with a dashboard card, so there's nothing else to install.
+Edit a dashboard, choose **Add card**, and pick **5107 Weather Station**. If it
+isn't in the list after installing or updating, refresh the browser.
+
+The scene follows the station: day and night, the moon's phase, wind and rain.
+The station doesn't report clouds or snow, so those are worked out from its rain,
+pressure and temperature. Tap a reading to see its history. The pictures above
+use sample readings.
+
 ## Getting the IP address, device ID and local key
 
 ### IP address
