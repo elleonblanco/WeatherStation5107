@@ -1,0 +1,13 @@
+{
+  "domain": "weather_station_5107",
+  "name": "5107 Weather Station",
+  "codeowners": ["@elleonblanco"],
+  "config_flow": true,
+  "documentation": "https://github.com/elleonblanco/WeatherStation5107",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/elleonblanco/WeatherStation5107/issues",
+  "loggers": ["tinytuya"],
+  "requirements": ["tinytuya==1.22.1"],
+  "version": "0.1.0"
+}

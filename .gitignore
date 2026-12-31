@@ -1,0 +1,10 @@
+# Private keys and passwords. Never commit these.
+devices.json
+tinytuya.json
+tuya-raw.json
+snapshot.json
+station.json
+mqtt_password
+
+.venv/
+__pycache__/

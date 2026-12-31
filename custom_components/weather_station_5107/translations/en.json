@@ -1,0 +1,127 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect the station",
+        "description": "The station is read over your own network. Nothing on it is changed.",
+        "data": {
+          "host": "IP address",
+          "device_id": "Device ID",
+          "local_key": "Local key"
+        },
+        "data_description": {
+          "host": "From your router's list of connected devices.",
+          "device_id": "Shown in the Tuya app under Device Information.",
+          "local_key": "The station's private key from Tuya. See the project's README."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the address or key",
+        "data": {
+          "host": "IP address",
+          "device_id": "Device ID",
+          "local_key": "Local key"
+        },
+        "data_description": {
+          "host": "From your router's list of connected devices.",
+          "device_id": "Shown in the Tuya app under Device Information.",
+          "local_key": "The station's private key from Tuya. See the project's README."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The station didn't answer at that address. Check the address, and stop anything else that is connected to the station.",
+      "wrong_key": "The station answered, but couldn't be read. Check the device ID and local key."
+    },
+    "abort": {
+      "already_configured": "This station is already set up.",
+      "reconfigure_successful": "Saved.",
+      "unique_id_mismatch": "That device ID belongs to a different station."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Wind scale",
+        "data": {
+          "wind_divisor": "Wind readings"
+        },
+        "data_description": {
+          "wind_divisor": "Compare with the station's screen on a windy day."
+        }
+      }
+    }
+  },
+  "selector": {
+    "wind_divisor": {
+      "options": {
+        "1": "Use as sent",
+        "10": "Divide by ten"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "indoor_temperature": {
+        "name": "Indoor temperature"
+      },
+      "indoor_humidity": {
+        "name": "Indoor humidity"
+      },
+      "outdoor_temperature": {
+        "name": "Outdoor temperature"
+      },
+      "outdoor_humidity": {
+        "name": "Outdoor humidity"
+      },
+      "pressure": {
+        "name": "Pressure"
+      },
+      "wind_speed": {
+        "name": "Wind speed"
+      },
+      "wind_gust": {
+        "name": "Wind gust"
+      },
+      "wind_direction": {
+        "name": "Wind direction"
+      },
+      "rain_1h": {
+        "name": "Rain last hour"
+      },
+      "rain_24h": {
+        "name": "Rain today"
+      },
+      "uv_index": {
+        "name": "UV index"
+      },
+      "light": {
+        "name": "Light"
+      },
+      "dew_point": {
+        "name": "Dew point"
+      },
+      "feels_like": {
+        "name": "Feels like"
+      },
+      "heat_index": {
+        "name": "Heat index"
+      },
+      "wind_chill": {
+        "name": "Wind chill"
+      },
+      "comfort": {
+        "name": "Comfort"
+      },
+      "rain": {
+        "name": "Rain"
+      },
+      "indoor_battery": {
+        "name": "Display battery"
+      },
+      "outdoor_battery": {
+        "name": "Outdoor battery"
+      }
+    }
+  }
+}

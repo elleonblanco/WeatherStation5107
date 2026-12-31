@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-label="5107 weather station. The uncrackable, finally cracked.">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b2540"/><stop offset="1" stop-color="#14607a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="360" rx="20" fill="url(#sky)"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="60" y="120" font-size="58" font-weight="700" fill="#ffffff">5107 Weather Station</text>
+    <text x="60" y="176" font-size="30" font-weight="600" fill="#ffc857">The uncrackable, finally cracked.</text>
+    <text x="60" y="246" font-size="23" fill="#d5e8ef">Read it over your own network.</text>
+    <text x="60" y="280" font-size="23" fill="#d5e8ef">Feed it to Home Assistant.</text>
+    <rect x="760" y="50" width="380" height="260" rx="16" fill="#071826" stroke="#4d93a8" stroke-width="2"/>
+    <line x1="784" y1="180" x2="1116" y2="180" stroke="#24505f" stroke-width="2"/>
+    <text x="788" y="90" font-size="19" fill="#9cc7d4">INDOOR</text>
+    <text x="788" y="152" font-size="54" font-weight="600" fill="#ffffff">65.7°</text>
+    <text x="1112" y="152" font-size="40" fill="#8fe0c6" text-anchor="end">37%</text>
+    <text x="788" y="218" font-size="19" fill="#9cc7d4">OUTDOOR</text>
+    <text x="788" y="280" font-size="54" font-weight="600" fill="#ffffff">44.1°</text>
+    <text x="1112" y="280" font-size="40" fill="#8fe0c6" text-anchor="end">45%</text>
+  </g>
+</svg>

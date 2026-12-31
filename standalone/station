@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+cd "$(dirname "$(readlink -f "$0")")"
+umask 077   # the files saved here hold private keys
+[ -x .venv/bin/python ] || { echo "Run this first:  bash install.sh"; exit 1; }
+if [ "${1:-}" = wizard ]; then exec .venv/bin/python -m tinytuya wizard; fi
+exec .venv/bin/python weather_station.py "$@"
