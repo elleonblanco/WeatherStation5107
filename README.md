@@ -37,13 +37,30 @@ It only reads. It never changes a setting on the station.
 
 You need [HACS](https://www.hacs.xyz/) and Home Assistant 2026.3 or later.
 
+**1. Install it.** Click the button, open the link in your Home Assistant, choose
+**Download**, then restart Home Assistant.
+
+[![Open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=elleonblanco&repository=WeatherStation5107&category=integration)
+
+**2. Add your station.** After the restart, click this one. Enter the station's
+[IP address, device ID and local key](#getting-the-ip-address-device-id-and-local-key).
+It works out the protocol by itself.
+
+[![Add the integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=weather_station_5107)
+
+<details>
+<summary>The buttons don't work?</summary>
+
+The first time, the button page asks for your Home Assistant's address. You can
+also do it by hand:
+
 1. In HACS, open the three-dot menu and choose **Custom repositories**. Add
    `https://github.com/elleonblanco/WeatherStation5107` with the type **Integration**.
 2. Find **5107 Weather Station** in HACS, download it, and restart Home Assistant.
 3. Go to **Settings > Devices & services > Add integration** and search for
    **5107 Weather Station**.
-4. Enter the station's IP address, device ID and local key. It works out the
-   protocol by itself.
+
+</details>
 
 Give the station a fixed IP address in your router, so it doesn't move. If it
 does, use **Reconfigure** on the integration.
