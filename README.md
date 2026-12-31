@@ -18,8 +18,11 @@ brings them into Home Assistant.
 names: 5107WIFI, YJ-5107, Teplom 5107-2WIFI, easyover and others.
 
 **The problem.** In Home Assistant's official Tuya integration it can show a
-single temperature stuck at -20 °C (-4 °F), because Tuya's cloud doesn't pass on
-the rest ([issue 158185](https://github.com/home-assistant/core/issues/158185)).
+single temperature stuck at -20 °C (-4 °F) and nothing else
+([issue 158185](https://github.com/home-assistant/core/issues/158185)). One owner
+[reports](https://github.com/orgs/home-assistant/discussions/2446) getting its
+readings through Tuya's cloud with Xtend Tuya. This project doesn't use the cloud
+once it's set up.
 
 **The way in.** The station does answer on the local network. It speaks
 **Tuya protocol 3.5**, and it may be sitting on a different subnet from your
@@ -154,15 +157,11 @@ Don't run both at once.
 
 ## What has been checked
 
-On one real station, with the standalone program, indoor temperature and
-humidity and outdoor temperature match its screen and app. Outdoor humidity and
-wind direction also read sensibly.
+The integration and card run on a real 5107 in Home Assistant. Indoor and outdoor
+temperature, humidity and light winds agree with the station's own screen.
 
-The Home Assistant integration has passed automated tests in Home Assistant, but
-hasn't been tried on a real station yet.
-
-**Not confirmed yet:** wind speed scale, rain, pressure, UV and the rest. Their
-numbering comes from two sister models listed in
+**Not confirmed yet:** rain, pressure and UV, and wind on a properly windy day.
+Their numbering comes from two sister models listed in
 [tuya-local](https://github.com/make-all/tuya-local). If wind reads ten times too
 high, choose "Divide by ten" in the integration's options.
 
