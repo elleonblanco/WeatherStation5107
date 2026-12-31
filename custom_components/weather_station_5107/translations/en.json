@@ -10,7 +10,7 @@
           "local_key": "Local key"
         },
         "data_description": {
-          "host": "From your router's list of connected devices.",
+          "host": "Look on your router's 2.4 GHz network. It may not be in the regular device list.",
           "device_id": "Shown in the Tuya app under Device Information.",
           "local_key": "The station's private key from Tuya. See the project's README."
         }
@@ -23,7 +23,7 @@
           "local_key": "Local key"
         },
         "data_description": {
-          "host": "From your router's list of connected devices.",
+          "host": "Look on your router's 2.4 GHz network. It may not be in the regular device list.",
           "device_id": "Shown in the Tuya app under Device Information.",
           "local_key": "The station's private key from Tuya. See the project's README."
         }

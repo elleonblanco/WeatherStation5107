@@ -50,29 +50,71 @@ does, use **Reconfigure** on the integration.
 
 ## Getting the IP address, device ID and local key
 
-- **IP address:** find the station's MAC address in the Tuya app (Device
-  Information), then look for it in your router's client list.
-- **Device ID:** also in the app, under Device Information.
-- **Local key:** the station's private key, which only Tuya can give you.
-  1. Sign in at https://platform.tuya.com and create a Cloud project.
-  2. Link your app account to it: Devices > Link App Account, then scan the QR code.
-  3. On any computer with Python, run `python -m pip install tinytuya` and then
-     `python -m tinytuya wizard`. It asks for the project's Access ID and Secret,
-     any device ID, and your region.
-  4. The wizard writes `devices.json`. The station's `key` in there is the local key.
+### IP address
 
-## Troubleshooting
+**Look on your router's 2.4 GHz (2G) network. You may not find the station in the
+regular device list.** It only uses 2.4 GHz Wi-Fi, and many routers put that, or
+a guest or IoT network, on a separate range of addresses. A normal network scan
+won't see it there.
 
-- **It doesn't answer:** the station may be on a separate 2.4 GHz, guest or IoT
-  network that Home Assistant can't reach. It also allows very few connections at
-  once, so stop anything else that reads it locally.
-- **"Data center is suspended":** the wizard's region doesn't match the project.
-  Edit the project on Tuya's site to see its data center. Western America is
-  `us`, Eastern America is `us-e`.
-- **"IoT Core Service subscription has expired":** extend the free trial from the
-  IoT Core service page, wait a few minutes, and run the wizard again.
-- **It stopped after pairing the station again:** that changes its key. Run the
-  wizard again and use **Reconfigure**.
+1. In the Tuya app, open the station, tap the pencil or three dots, and choose
+   **Device Information**. Note the **MAC address**.
+2. Open your router's web page and look through the 2.4 GHz, guest and IoT client
+   lists for that MAC address. On an Asus router, open the client list, choose
+   **View List**, and search the page for the last few characters.
+3. The address next to it is the one you want. It may start differently from your
+   computer's, such as 192.168.**101**.x instead of 192.168.**50**.x. That's fine.
+4. Test it from a computer on your main network: `ping` the address. If it
+   answers, you're set.
+5. Reserve that address for the station in the router, so it doesn't change.
+
+### Device ID
+
+In the Tuya app, on the same **Device Information** page. It may be called
+**Virtual ID**.
+
+### Local key
+
+This is the station's private key. The app doesn't show it, so you get it from
+Tuya's developer site. It's free.
+
+1. Sign in at https://platform.tuya.com, choose **Cloud**, and create a project.
+   Note its **data center**.
+2. In the project, choose **Devices > Link App Account** and scan the QR code with
+   the phone app the station is paired to.
+3. On any computer with Python, run:
+
+   ```
+   python -m pip install tinytuya
+   python -m tinytuya wizard
+   ```
+
+4. Give it the project's **Access ID** and **Access Secret** (on the project's
+   overview page), any device ID from the project's **Devices** tab, and the
+   region that matches the data center. Western America is `us`, Eastern America
+   is `us-e`.
+5. The wizard writes a file called `devices.json`. Find the station in it. Its
+   `key` is the local key.
+
+Keep the key to yourself, and never post it in a bug report.
+
+## Why doesn't it work?
+
+| What you see | What to do |
+| --- | --- |
+| Can't find the station's IP address | Look on the 2.4 GHz, guest or IoT network, not the regular list. See [IP address](#ip-address). |
+| "The station didn't answer at that address" | Check the address, and `ping` it. If it doesn't answer, Home Assistant can't reach that network. If it does, close anything else reading the station locally, such as LocalTuya, Tuya Local or the standalone program. It allows very few connections at once. |
+| "The station answered, but couldn't be read" | The device ID or local key is wrong. Copy both again, with no spaces. |
+| It worked, then stopped after pairing the station again | Pairing changes the key. Run the wizard again, then use **Reconfigure** on the integration. |
+| It worked, then stopped after a router restart | The address probably changed. Look it up again, use **Reconfigure**, and reserve it in the router. |
+| Only one temperature, stuck at -4 °F or -20 °C | That's the official Tuya integration, not this one. |
+| A sensor is missing | Each one appears when the station first sends it, so give it a few minutes. Not every version of the station has them all. |
+| Wind is ten times too high | Open the integration's options and choose **Divide by ten**. |
+| Tuya: "Data center is suspended" | The wizard's region doesn't match the project's data center. |
+| Tuya: "IoT Core Service subscription has expired" | Extend the free trial from the IoT Core service page, wait a few minutes, and run the wizard again. |
+
+Still stuck? [Open an issue](https://github.com/elleonblanco/WeatherStation5107/issues/new/choose)
+and attach the integration's **Download diagnostics** file.
 
 ## Without HACS
 
@@ -82,8 +124,9 @@ Don't run both at once.
 
 ## What has been checked
 
-On one real station, with the standalone program: indoor temperature and humidity, and outdoor temperature,
-match its screen and app. Outdoor humidity and wind direction also read sensibly.
+On one real station, with the standalone program, indoor temperature and
+humidity and outdoor temperature match its screen and app. Outdoor humidity and
+wind direction also read sensibly.
 
 The Home Assistant integration has passed automated tests in Home Assistant, but
 hasn't been tried on a real station yet.

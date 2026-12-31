@@ -1,0 +1,33 @@
+name: Something isn't working
+description: Check the README's "Why doesn't it work?" table first. Most problems are in there.
+body:
+  - type: checkboxes
+    attributes:
+      label: Before you post
+      options:
+        - label: I read "Why doesn't it work?" in the README.
+          required: true
+        - label: I looked for the station on my router's 2.4 GHz network, and its address answers a ping.
+          required: true
+        - label: Nothing else is reading the station locally.
+          required: true
+        - label: I haven't included my local key, passwords or Tuya Access Secret.
+          required: true
+  - type: textarea
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Name on the station or its box
+      placeholder: For example, Teplom 5107-2WIFI
+  - type: input
+    attributes:
+      label: Home Assistant version
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Diagnostics
+      description: Drag in the file from the integration's "Download diagnostics" button, if you got that far.
