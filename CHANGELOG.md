@@ -3,6 +3,13 @@
 Newest first. To get the latest, update **5107 Weather Station** in HACS, restart
 Home Assistant, and refresh your dashboard.
 
+## 0.7.0 (January 1, 2027)
+
+- A wide five-day forecast tile, from your Home Assistant weather service, with the
+  UV index when the service gives one.
+- Fixed: without a weather service, low pressure turned the sky gray. The station
+  reports raw pressure, which is lower at altitude, so fine days could look gray.
+
 ## 0.6.1 (January 1, 2027)
 
 - Took the direction sign off the windsock's pole. The direction is still on the

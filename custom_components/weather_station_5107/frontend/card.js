@@ -138,6 +138,11 @@ button:focus-visible{outline:3px solid #ffc857;outline-offset:2px;border-radius:
 .tile span{display:block;min-width:0;overflow-wrap:anywhere}
 .label{font-size:12px;color:var(--secondary-text-color,#5b7383)}
 .value{font-size:17px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.forecast{grid-column:1/-1;display:block;padding:10px 6px}.forecast .label{padding:0 6px 6px}
+.forecast .days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;text-align:center}
+.forecast .days svg{display:block;margin:2px auto;width:36px;height:36px}
+.forecast b{display:block;font-size:13px}.forecast .uv{font-size:14px;font-weight:700}
+.forecast .sky{font-size:11.5px;line-height:1.2;color:var(--secondary-text-color,#5b7383)}.forecast .range{font-size:12px;margin-top:3px;font-variant-numeric:tabular-nums}
 .note{font-size:12px;color:var(--secondary-text-color,#5b7383)}
 [hidden]{display:none!important}
 .needle,.dial{transition:transform 1s;transform-origin:24px 24px}.dial{transform-origin:24px 25px}
@@ -187,6 +192,26 @@ const moonPhase = (now) => (((now - Date.UTC(2000, 0, 6, 18, 14)) / 86400000 / 2
 
 const HOUR = 3600000;
 
+// Small pictures and words for each forecast day.
+const PUFF = (fill, y = 0) => `<path transform="translate(0 ${y})" d="M12 33a8 8 0 0 1 1-16 11 11 0 0 1 21-2 9 9 0 0 1 1 18z" fill="${fill}"/>`;
+const SUNNY = (x, y, r) => `<g stroke="#ffb02e" stroke-width="2.5" stroke-linecap="round">${many(8, (i) => `<path d="M${x} ${y - r - 3}v-4" transform="rotate(${i * 45} ${x} ${y})"/>`)}</g><circle cx="${x}" cy="${y}" r="${r}" fill="#ffd34f"/>`;
+const DAYS = {
+  sun: SUNNY(24, 24, 11),
+  partly: SUNNY(31, 16, 8) + PUFF("#b9cad5", 7),
+  cloud: PUFF("#a9bcc8", 1),
+  rain: PUFF("#9db2c0", -5) + `<path d="M16 34l-2 7M25 34l-2 7M34 34l-2 7" stroke="#3f9fe0" stroke-width="3" stroke-linecap="round"/>`,
+  storm: PUFF("#8499a8", -5) + `<path d="M26 25l-7 10h6l-3 9 9-12h-6l4-7z" fill="#ffb02e"/>`,
+  snow: PUFF("#9db2c0", -5) + `<g fill="#6fb6e8"><circle cx="15" cy="35" r="2.4"/><circle cx="24" cy="41" r="2.4"/><circle cx="33" cy="35" r="2.4"/></g>`,
+  fog: `<path d="M9 17h30M14 25h25M9 33h26" stroke="#a9bcc8" stroke-width="4.5" stroke-linecap="round"/>`,
+  wind: `<path d="M8 20h21a5 5 0 1 0-5-5M8 28h28a5 5 0 1 1-5 5M8 36h13" stroke="#7fa3b8" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+};
+const CONDITIONS = {
+  sunny: ["sun", "Sunny"], "clear-night": ["sun", "Clear"], partlycloudy: ["partly", "Partly cloudy"], cloudy: ["cloud", "Cloudy"],
+  rainy: ["rain", "Rain"], pouring: ["rain", "Heavy rain"], lightning: ["storm", "Storms"], "lightning-rainy": ["storm", "Storms"],
+  snowy: ["snow", "Snow"], "snowy-rainy": ["snow", "Sleet"], hail: ["snow", "Hail"], fog: ["fog", "Fog"],
+  windy: ["wind", "Windy"], "windy-variant": ["wind", "Windy"], exceptional: ["storm", "Severe"],
+};
+
 /** The sky from a Home Assistant weather entity: clear, partly, overcast, or null if it can't say. */
 function skyOf(weather) {
   const cover = weather?.attributes?.cloud_coverage, is = weather?.state;
@@ -205,7 +230,7 @@ class WeatherStation5107Card extends HTMLElement {
         { name: "name", selector: { text: {} } },
         { name: "weather", selector: { entity: { filter: { domain: "weather" } } } },
       ],
-      computeLabel: (field) => (field.name === "weather" ? "Weather service, for the clouds" : "Name"),
+      computeLabel: (field) => (field.name === "weather" ? "Weather service, for the clouds and forecast" : "Name"),
     };
   }
 
@@ -216,7 +241,7 @@ class WeatherStation5107Card extends HTMLElement {
     if (this._hass) this.hass = this._hass;
   }
 
-  getCardSize() { return 7; }
+  getCardSize() { return 9; }
   getGridOptions() { return { columns: 12, min_columns: 6 }; }
 
   set hass(hass) {
@@ -227,6 +252,7 @@ class WeatherStation5107Card extends HTMLElement {
     this._askEarlier(ids.pressure);
     // Redraw only when one of our own readings, or the sun, has changed.
     this._weather = this._findWeather(hass);
+    this._followForecast();
     const seen = [...Object.values(ids), "sun.sun", this._weather].map((id) => hass.states[id]);
     if (this._hassSeen?.length === seen.length && seen.every((s, i) => s === this._hassSeen[i])) return;
     this._hassSeen = seen;
@@ -254,6 +280,64 @@ class WeatherStation5107Card extends HTMLElement {
     if (this._config.weather) return this._config.weather;
     const all = Object.keys(hass.states).filter((id) => id.startsWith("weather."));
     return ["weather.forecast_home", "weather.home"].find((id) => all.includes(id)) || (all.length === 1 ? all[0] : undefined);
+  }
+
+  connectedCallback() { if (this._root) this._followForecast(); }
+  disconnectedCallback() { this._stopForecast(); }
+
+  _stopForecast() {
+    this._following?.stop?.();
+    this._following = null;
+  }
+
+  /** Home Assistant sends the forecast now, and again whenever it changes. */
+  async _followForecast() {
+    const id = this._weather, can = this._hass?.states[id]?.attributes?.supported_features || 0;
+    const type = can & 1 ? "daily" : can & 4 ? "twice_daily" : null, key = type && `${id} ${type}`;
+    const was = this._following;
+    // No key can mean the service is only away for a moment, as in a restart.
+    if (!key || was?.key === key || !this.isConnected || !this._hass.connection?.subscribeMessage) return;
+    if (this._retry?.key === key && Date.now() < this._retry.at) return;
+    this._stopForecast();
+    if (was) this._drawForecast(null);
+    const mine = this._following = { key };
+    try {
+      const stop = await this._hass.connection.subscribeMessage((msg) => {
+        if (this._following === mine) this._drawForecast(msg.forecast);
+      }, { type: "weather/subscribe_forecast", forecast_type: type, entity_id: id });
+      if (this._following === mine) mine.stop = stop;
+      else stop();
+    } catch (err) {
+      if (this._following === mine) this._following = null;
+      this._retry = { key, at: Date.now() + 60000 };
+    }
+  }
+
+  _drawForecast(forecast) {
+    const zone = this._hass.config?.time_zone, lang = this._hass.locale?.language || this._hass.language;
+    const dayOf = (when) => when.toLocaleDateString("en-CA", { timeZone: zone }), today = dayOf(new Date()), days = new Map();
+    for (const part of forecast || []) {
+      const when = new Date(part.datetime), date = dayOf(when);
+      if (date < today) continue;
+      if (!days.has(date)) days.set(date, { when });
+      const day = days.get(date), night = part.is_daytime === false;
+      if (night) day.low = part.temperature;
+      else { day.high = part.temperature; day.low ??= part.templow; }
+      if (!night || !day.condition) day.condition = part.condition;
+      if (typeof part.uv_index === "number") day.uv = Math.max(day.uv ?? 0, part.uv_index);
+    }
+    const five = [...days].slice(0, 5), deg = (t) => (typeof t === "number" ? `${Math.round(t)}°` : "");
+    this._forecast.hidden = !five.length;
+    this._forecast.querySelector(".days").replaceChildren(...five.map(([date, day]) => {
+      const [icon, word] = CONDITIONS[day.condition] || ["cloud", ""], el = document.createElement("span");
+      el.innerHTML = `<b></b><svg viewBox="0 0 48 48" aria-hidden="true">${DAYS[icon]}</svg><span class="uv"></span><span class="sky"></span><span class="range"></span>`;
+      const put = (s, text) => { el.querySelector(s).textContent = text; };
+      put("b", date === today ? "Today" : day.when.toLocaleDateString(lang, { weekday: "short", timeZone: zone }));
+      put(".uv", day.uv === undefined ? "" : `UV ${Math.round(day.uv)}`);
+      put(".sky", word);
+      put(".range", [deg(day.high), deg(day.low)].filter(Boolean).join(" / "));
+      return el;
+    }));
   }
 
   /** Every five minutes, look up what the pressure was three hours ago. */
@@ -310,13 +394,19 @@ class WeatherStation5107Card extends HTMLElement {
     tile("pressure", "gauge", "Pressure", "pressure");
     tile("trend", "trend", "Barometer", "pressure");
     tile("uv", "uv", "UV index", "uv_index");
+    this._forecast = document.createElement("button");
+    this._forecast.className = "tile forecast";
+    this._forecast.hidden = true;
+    this._forecast.innerHTML = `<span class="label">5-day forecast</span><span class="days"></span>`;
+    this._forecast.addEventListener("click", () => this._more(null, this._weather));
+    this._$(".tiles").append(this._forecast);
     this._$(".hero").addEventListener("click", () => this._more("outdoor_temperature"));
   }
 
-  _more(key) {
-    if (!this._ids[key]) return;
+  _more(key, entityId = this._ids[key]) {
+    if (!entityId) return;
     this.dispatchEvent(new CustomEvent("hass-more-info", {
-      detail: { entityId: this._ids[key] }, bubbles: true, composed: true,
+      detail: { entityId }, bubbles: true, composed: true,
     }));
   }
 
@@ -354,9 +444,9 @@ class WeatherStation5107Card extends HTMLElement {
     const wind = n("wind_speed") ?? 0, gust = Math.max(n("wind_gust") ?? 0, wind);
     const wet = (n("rain_1h") ?? 0) > 0, snow = wet && temp !== null && temp <= 1;
     const pressure = n("pressure"), asleep = temp === null && n("indoor_temperature") === null;
-    // The station's own rain comes first, then the weather service, then a guess from the pressure.
+    // The station's own rain comes first, then the weather service. Pressure can't say: it falls with altitude.
     const sky = wet ? "overcast" : skyOf(this._hass.states[this._weather]);
-    const gray = sky ? sky === "overcast" : pressure !== null && pressure < 1003;
+    const gray = sky === "overcast";
     const scene = this._$(".scene");
     scene.className = ["scene", light, gray && "gray", sky, wet && "wet",
       snow ? "snowy" : wet && "rainy", temp !== null && temp < 10 && "cold", temp !== null && temp > 14 && "warm",

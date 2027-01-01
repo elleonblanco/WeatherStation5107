@@ -85,7 +85,11 @@ use sample readings.
 weather service: clear, a few clouds, or overcast. It uses the one called
 `weather.forecast_home` or `weather.home`, or your only one. If you have several,
 edit the card and choose one. If the station feels rain, the card shows rain
-whatever the service says. Without a service, low pressure turns the sky gray.
+whatever the service says. Without a service, the sky only turns gray in the rain.
+
+**Forecast.** The wide tile at the bottom shows the next five days from the same
+weather service: the sky, the high and low, and the UV index if the service gives
+one. It's a forecast, not a reading from the station.
 
 The **Barometer** tile shows whether the pressure is rising, falling or steady. It
 compares the pressure now with three hours ago, and counts less than 1 hPa (0.03
@@ -185,6 +189,10 @@ temperature, humidity and light winds agree with the station's own screen.
 **Station firmware:** working on main module 3.0.22 and MCU module 1.0.0, checked
 January 1, 2027. To see yours, open the station in the Tuya app, tap the pencil,
 and choose **Device Update**.
+
+**No UV or light readings:** the station this was checked on doesn't send them, so
+some versions probably don't have that sensor. The card then leaves out the UV tile.
+The UV in the Tuya app's daily list is an internet forecast.
 
 **Not confirmed yet:** rain, pressure and UV, and wind on a properly windy day.
 Their numbering comes from two sister models listed in
