@@ -77,9 +77,14 @@ Edit a dashboard, choose **Add card**, and pick **5107 Weather Station**. If it
 isn't in the list after installing or updating, refresh the browser.
 
 The scene follows the station: day and night, the moon's phase, wind and rain.
-The station doesn't report clouds or snow, so those are worked out from its rain,
-pressure and temperature. Tap a reading to see its history. The pictures above
+Snow is worked out from the station's rain and temperature. Tap a reading to see its history. The pictures above
 use sample readings.
+
+**Clouds.** The station can't see clouds, so the sky follows your Home Assistant
+weather service: clear, a few clouds, or overcast. It uses the one called
+`weather.forecast_home` or `weather.home`, or your only one. If you have several,
+edit the card and choose one. If the station feels rain, the card shows rain
+whatever the service says. Without a service, low pressure turns the sky gray.
 
 The **Barometer** tile shows whether the pressure is rising, falling or steady. It
 compares the pressure now with three hours ago, and counts less than 1 hPa (0.03

@@ -113,7 +113,7 @@ ha-card{overflow:hidden;container-type:inline-size;color:var(--primary-text-colo
 .stars,.moon,.extra,.fireflies,.duck,.snowman,.leaves,.drops,.flakes,.smoke,.butterfly{display:none}
 .night .stars,.night .moon,.gray .extra,.cold .smoke,.warm.night .fireflies,.windy .leaves{display:inline}
 .warm:not(.night):not(.wet) .butterfly{display:inline}
-.night .sun,.night .birds,.wet .sun,.wet .moon,.wet .stars,.wet .birds,.wet .fireflies{display:none}
+.night .sun,.night .birds,.wet .sun,.wet .moon,.wet .stars,.wet .birds,.wet .fireflies,.overcast .sun,.overcast .moon,.overcast .stars,.clear .cloud{display:none}
 .rainy .duck,.rainy .drops,.snowy .snowman,.snowy .flakes{display:inline}.snowy .flowers{display:none}
 .hero{position:absolute;left:4%;top:6%;text-align:left;text-shadow:0 1px 10px rgb(255 255 255/.45)}
 .night .hero,.dusk .hero{text-shadow:0 1px 8px rgb(0 0 0/.45)}
@@ -176,12 +176,25 @@ const moonPhase = (now) => (((now - Date.UTC(2000, 0, 6, 18, 14)) / 86400000 / 2
 
 const HOUR = 3600000;
 
+/** The sky from a Home Assistant weather entity: clear, partly, overcast, or null if it can't say. */
+function skyOf(weather) {
+  const cover = weather?.attributes?.cloud_coverage, is = weather?.state;
+  if (!is || ["unavailable", "unknown"].includes(is)) return null;
+  if (typeof cover === "number") return cover <= 15 ? "clear" : cover <= 75 ? "partly" : "overcast";
+  if (["sunny", "clear-night", "windy"].includes(is)) return "clear";
+  if (["partlycloudy", "windy-variant"].includes(is)) return "partly";
+  return is === "exceptional" ? null : "overcast";
+}
+
 class WeatherStation5107Card extends HTMLElement {
   static getStubConfig() { return {}; }
   static getConfigForm() {
     return {
-      schema: [{ name: "name", selector: { text: {} } }],
-      computeLabel: () => "Name",
+      schema: [
+        { name: "name", selector: { text: {} } },
+        { name: "weather", selector: { entity: { filter: { domain: "weather" } } } },
+      ],
+      computeLabel: (field) => (field.name === "weather" ? "Weather service, for the clouds" : "Name"),
     };
   }
 
@@ -202,7 +215,8 @@ class WeatherStation5107Card extends HTMLElement {
     const ids = this._find(hass);
     this._askEarlier(ids.pressure);
     // Redraw only when one of our own readings, or the sun, has changed.
-    const seen = [...Object.values(ids), "sun.sun"].map((id) => hass.states[id]);
+    this._weather = this._findWeather(hass);
+    const seen = [...Object.values(ids), "sun.sun", this._weather].map((id) => hass.states[id]);
     if (this._hassSeen?.length === seen.length && seen.every((s, i) => s === this._hassSeen[i])) return;
     this._hassSeen = seen;
     this._ids = ids;
@@ -222,6 +236,13 @@ class WeatherStation5107Card extends HTMLElement {
       if (this._config.entities?.[key]) ids[key] = this._config.entities[key];
     }
     return ids;
+  }
+
+  /** The chosen weather service, or the home one. With several and no choice, don't guess: it could be another town's. */
+  _findWeather(hass) {
+    if (this._config.weather) return this._config.weather;
+    const all = Object.keys(hass.states).filter((id) => id.startsWith("weather."));
+    return ["weather.forecast_home", "weather.home"].find((id) => all.includes(id)) || (all.length === 1 ? all[0] : undefined);
   }
 
   /** Every five minutes, look up what the pressure was three hours ago. */
@@ -322,8 +343,11 @@ class WeatherStation5107Card extends HTMLElement {
     const wind = n("wind_speed") ?? 0, gust = Math.max(n("wind_gust") ?? 0, wind);
     const wet = (n("rain_1h") ?? 0) > 0, snow = wet && temp !== null && temp <= 1;
     const pressure = n("pressure"), asleep = temp === null && n("indoor_temperature") === null;
+    // The station's own rain comes first, then the weather service, then a guess from the pressure.
+    const sky = wet ? "overcast" : skyOf(this._hass.states[this._weather]);
+    const gray = sky ? sky === "overcast" : pressure !== null && pressure < 1003;
     const scene = this._$(".scene");
-    scene.className = ["scene", light, (wet || (pressure !== null && pressure < 1003)) && "gray", wet && "wet",
+    scene.className = ["scene", light, gray && "gray", sky, wet && "wet",
       snow ? "snowy" : wet && "rainy", temp !== null && temp < 10 && "cold", temp !== null && temp > 14 && "warm",
       gust >= 30 && "windy", asleep && "asleep"].filter(Boolean).join(" ");
     scene.style.setProperty("--spin", wind > 0 ? `${Math.max(0.35, 9 / Math.sqrt(wind) - 0.8).toFixed(2)}s` : "0s");
@@ -334,7 +358,7 @@ class WeatherStation5107Card extends HTMLElement {
     this._$(".temp").textContent = this._text("outdoor_temperature") || "--";
     const feels = this._text("feels_like");
     this._$(".feels").textContent = feels ? `Feels like ${feels}` : "";
-    this._$(".quip").textContent = this._quip({ temp, light, wet, snow, gust, asleep });
+    this._$(".quip").textContent = this._quip({ temp, light, wet, snow, gust, asleep, overcast: sky === "overcast" });
 
     const set = (id, value, note = "") => {
       const { el } = this._tiles[id];
@@ -370,7 +394,7 @@ class WeatherStation5107Card extends HTMLElement {
     }
   }
 
-  _quip({ temp, light, wet, snow, gust, asleep }) {
+  _quip({ temp, light, wet, snow, gust, asleep, overcast }) {
     if (asleep) return "The station is having a nap. No readings just now.";
     if (snow) return "Cold and wet out there. Cocoa weather!";
     if (wet) return "Lovely weather for ducks!";
@@ -379,6 +403,7 @@ class WeatherStation5107Card extends HTMLElement {
     if (temp === null) return "All cozy inside.";
     if (temp <= 0) return "Brr! Bundle up, buttercup.";
     if (temp >= 32) return "Toasty! Time for something with ice in it.";
+    if (overcast) return light === "night" ? "Tucked in under the clouds. Sleep tight!" : "A soft gray day. Good for tea and a book.";
     if (light === "night") return temp > 14 ? "The fireflies are out. Sweet dreams!" : "Sleep tight, the stars are on duty.";
     if (light === "dusk") return "What a pretty sky.";
     if (temp < 10) return "Crisp and bright. Sweater weather!";
