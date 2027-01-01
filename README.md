@@ -77,6 +77,7 @@ Edit a dashboard, choose **Add card**, and pick **5107 Weather Station**. If it
 isn't in the list after installing or updating, refresh the browser.
 
 The scene follows the station: day and night, the moon's phase, wind and rain.
+The compass in the meadow points to where the wind is coming from.
 Snow is worked out from the station's rain and temperature. Tap a reading to see its history. The pictures above
 use sample readings.
 
@@ -198,6 +199,10 @@ raw data points without your key, device ID or address.
 `devices.json`, `tinytuya.json`, `tuya-raw.json`, `snapshot.json`,
 `station.json` and `mqtt_password` hold private keys, passwords or details of
 your other devices. They are in `.gitignore`. Don't paste them into bug reports.
+
+## Change notes
+
+What's new in each version is in the [change notes](CHANGELOG.md).
 
 ## Credits
 

@@ -63,6 +63,10 @@ const SCENE = `
   <path class="hill mid" d="M0 205Q120 168 250 196T480 186V250H0z"/>
   <g transform="translate(62 214)"><path d="M-4 0 -2-34h5L5 0z" fill="#8a5a3b"/><g class="tree"><circle cx="0" cy="-52" r="25"/><circle cx="-18" cy="-39" r="16"/><circle cx="19" cy="-38" r="17"/>
     <g fill="#ee5d50"><circle cx="-10" cy="-55" r="3"/><circle cx="12" cy="-44" r="3"/><circle cx="3" cy="-66" r="3"/><circle cx="-20" cy="-37" r="3"/></g></g></g>
+  <g class="post" transform="translate(127 156)" text-anchor="middle" font-weight="700"><path d="M0 24V66" stroke="#8a5a3b" stroke-width="5" stroke-linecap="round"/>
+    <circle r="27" fill="#fff6dc" stroke="#e0a83a" stroke-width="3.5"/><g font-size="9" fill="#7a5a18"><text y="-16">N</text><text x="19.5" y="3.2">E</text><text y="22.5">S</text><text x="-19" y="3.2">W</text></g>
+    <g class="from"><path d="M0-14 5 1h-10z" fill="#ee5d50"/><path d="M0 14 5-1h-10z" fill="#8aa1ad"/></g><circle r="2.5" fill="#17405c"/>
+    <rect x="-18" y="33" width="36" height="16" rx="4" fill="#fff6dc" stroke="#e0a83a" stroke-width="2"/><text class="point" y="45.2" font-size="11.5" fill="#17405c"></text></g>
   <g transform="translate(222 212)"><path d="M0 0V-72" stroke="#e8eef1" stroke-width="4" stroke-linecap="round"/><path d="M-18-52h36" stroke="#e8eef1" stroke-width="3"/>
     <rect x="12" y="-52" width="12" height="15" rx="3" fill="#fff"/><path d="M14-47h8M14-43h8" stroke="#a9bac4" stroke-width="1.5"/>
     <g class="vane" ><path d="M-28-60h18" stroke="#ee5d50" stroke-width="3" stroke-linecap="round"/><path d="m-32-60 7-5v10z" fill="#ee5d50"/><path d="m-12-66 7 6-7 6z" fill="#ee5d50"/></g>
@@ -133,7 +137,7 @@ button:focus-visible{outline:3px solid #ffc857;outline-offset:2px;border-radius:
 .note{font-size:12px;color:var(--secondary-text-color,#5b7383)}
 [hidden]{display:none!important}
 .needle,.dial{transition:transform 1s;transform-origin:24px 24px}.dial{transform-origin:24px 25px}
-.vane{transform-origin:0 -60px;transition:transform 1s}
+.vane{transform-origin:0 -60px;transition:transform 1s}.from{transform-origin:0 0;transition:transform 1s}
 @container (max-width:340px){.title,.feels{font-size:12px}.tiles{grid-template-columns:1fr 1fr}.tile{flex-direction:column;align-items:flex-start;gap:4px}}
 @media (prefers-reduced-motion:no-preference){
 .rays{transform-origin:392px 52px;animation:turn 40s linear infinite}
@@ -384,8 +388,11 @@ class WeatherStation5107Card extends HTMLElement {
     set("uv", this._text("uv_index"), uv === null ? "" : uv < 3 ? "Low" : uv < 6 ? "Moderate" : uv < 8 ? "High" : uv < 11 ? "Very high" : "Extreme");
 
     const point = POINTS.indexOf(dir);
+    this._$(".post").toggleAttribute("hidden", point < 0);
     if (point >= 0) {
-      // Both point to where the wind comes from. The vane is seen side on.
+      this._$(".point").textContent = dir;
+      this._$(".from").style.transform = `rotate(${point * 22.5}deg)`;
+      // These all point to where the wind comes from. The vane is seen side on.
       this._$(".needle").style.transform = `rotate(${point * 22.5}deg)`;
       this._$(".vane").style.transform = point > 0 && point < 8 ? "scaleX(-1)" : "";
     }
