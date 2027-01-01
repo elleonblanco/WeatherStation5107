@@ -3,6 +3,11 @@
 Newest first. To get the latest, update **5107 Weather Station** in HACS, restart
 Home Assistant, and refresh your dashboard.
 
+## 0.6.1 (January 1, 2027)
+
+- Took the direction sign off the windsock's pole. The direction is still on the
+  **Wind** tile.
+
 ## 0.6.0 (January 1, 2027)
 
 - A striped windsock takes the place of the compass in the card's meadow. It hangs

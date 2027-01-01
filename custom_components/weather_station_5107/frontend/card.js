@@ -70,8 +70,7 @@ const SCENE = `
   <g transform="translate(62 214)"><path d="M-4 0 -2-34h5L5 0z" fill="#8a5a3b"/><g class="tree"><circle cx="0" cy="-52" r="25"/><circle cx="-18" cy="-39" r="16"/><circle cx="19" cy="-38" r="17"/>
     <g fill="#ee5d50"><circle cx="-10" cy="-55" r="3"/><circle cx="12" cy="-44" r="3"/><circle cx="3" cy="-66" r="3"/><circle cx="-20" cy="-37" r="3"/></g></g></g>
   <g class="post" transform="translate(130 139)"><path d="M0-11V81" stroke="#e8eef1" stroke-width="4" stroke-linecap="round"/><circle cy="-12" r="3" fill="#ffc857"/>
-    <g class="sock">${SOCK}</g>
-    <rect x="-18" y="50" width="36" height="16" rx="4" fill="#fff6dc" stroke="#e0a83a" stroke-width="2"/><text class="point" y="62.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#17405c"></text></g>
+    <g class="sock">${SOCK}</g></g>
   <g transform="translate(222 212)"><path d="M0 0V-72" stroke="#e8eef1" stroke-width="4" stroke-linecap="round"/><path d="M-18-52h36" stroke="#e8eef1" stroke-width="3"/>
     <rect x="12" y="-52" width="12" height="15" rx="3" fill="#fff"/><path d="M14-47h8M14-43h8" stroke="#a9bac4" stroke-width="1.5"/>
     <g class="vane" ><path d="M-28-60h18" stroke="#ee5d50" stroke-width="3" stroke-linecap="round"/><path d="m-32-60 7-5v10z" fill="#ee5d50"/><path d="m-12-66 7 6-7 6z" fill="#ee5d50"/></g>
@@ -401,7 +400,6 @@ class WeatherStation5107Card extends HTMLElement {
     const point = POINTS.indexOf(dir);
     this._$(".post").toggleAttribute("hidden", point < 0);
     if (point >= 0) {
-      this._$(".point").textContent = dir;
       // The sock blows away from the wind, east to the right, and looks shorter when it's coming or going.
       const across = -Math.sin(point * Math.PI / 8), side = across < -0.01 ? -1 : 1;
       this._$(".sock").style.transform = `scaleX(${(side * Math.max(0.6, Math.abs(across))).toFixed(2)})`;
