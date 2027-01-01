@@ -140,11 +140,23 @@ Keep the key to yourself, and never post it in a bug report.
 | "The station answered, but couldn't be read" | The device ID or local key is wrong. Copy both again, with no spaces. |
 | It worked, then stopped after pairing the station again | Pairing changes the key. Run the wizard again, then use **Reconfigure** on the integration. |
 | It worked, then stopped after a router restart | The address probably changed. Look it up again, use **Reconfigure**, and reserve it in the router. |
-| Only one temperature, stuck at -4 °F or -20 °C | That's the official Tuya integration, not this one. |
+| A temperature stuck at -4 °F or -20 °C | That's the same station showing up through the official Tuya integration, not this one. See [Turning off the stuck reading](#turning-off-the-stuck-reading). |
 | A sensor is missing | Each one appears when the station first sends it, so give it a few minutes. Not every version of the station has them all. |
 | Wind is ten times too high | Open the integration's options and choose **Divide by ten**. |
 | Tuya: "Data center is suspended" | The wizard's region doesn't match the project's data center. |
 | Tuya: "IoT Core Service subscription has expired" | Extend the free trial from the IoT Core service page, wait a few minutes, and run the wizard again. |
+
+### Turning off the stuck reading
+
+If you also use the official Tuya integration, you can hide its stuck temperature.
+This doesn't affect the readings from this project.
+
+1. Go to **Settings > Devices & services** and open the **Entities** tab.
+2. Search for the temperature that's stuck at -4 °F or -20 °C. It may be named
+   after your home in the Tuya app or your station, not "5107".
+3. Check that its integration is **Tuya**, not **5107 Weather Station**.
+4. Tap it, then tap the gear icon.
+5. Switch off **Enabled** and tap **Update**.
 
 Still stuck? [Open an issue](https://github.com/elleonblanco/WeatherStation5107/issues/new/choose)
 and attach the integration's **Download diagnostics** file.
