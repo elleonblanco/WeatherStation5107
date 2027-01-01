@@ -81,6 +81,10 @@ The station doesn't report clouds or snow, so those are worked out from its rain
 pressure and temperature. Tap a reading to see its history. The pictures above
 use sample readings.
 
+The **Barometer** tile shows whether the pressure is rising, falling or steady. It
+compares the pressure now with three hours ago, and counts less than 1 hPa (0.03
+inHg) as steady. It appears once Home Assistant has an hour of pressure history.
+
 ## Getting the IP address, device ID and local key
 
 ### IP address

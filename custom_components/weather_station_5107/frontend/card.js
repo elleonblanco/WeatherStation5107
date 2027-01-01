@@ -24,6 +24,10 @@ const ICONS = {
     <path d="M13 31a13 13 0 1 1 22 0" stroke="#a9dcc9" stroke-width="4" fill="none" stroke-linecap="round"/>
     <g class="dial"><path d="M24 12v13" stroke="#ee5d50" stroke-width="3" stroke-linecap="round"/></g>
     <circle cx="24" cy="25" r="3" fill="#17405c"/>`,
+  trend: `<circle cx="24" cy="24" r="18" fill="#efeafc" stroke="#8b73d6" stroke-width="3"/>
+    <g stroke="#ee5d50" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path class="rising" d="M24 35V14M15.5 22.5 24 14l8.5 8.5"/><path class="falling" d="M24 13v21M15.5 25.5 24 34l8.5-8.5"/>
+    <path class="steady" d="M10.5 24H21M16 18.5l5.5 5.5-5.5 5.5M37.5 24H27M32 18.5 26.5 24l5.5 5.5"/></g>`,
   rain: `<path d="M10 22a14 14 0 0 1 28 0z" fill="#ee5d50"/><path d="M19 22a5 14 0 0 1 10 0z" fill="#ffc857"/>
     <path d="M24 8v-3M24 22v15a4 4 0 0 1-8 0" stroke="#7a4a2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
     <path d="M9 30v5M37 28v5M32 35v5" stroke="#5bb8f5" stroke-width="2.5" stroke-linecap="round"/>`,
@@ -170,6 +174,8 @@ function moonPath(phase) {
 }
 const moonPhase = (now) => (((now - Date.UTC(2000, 0, 6, 18, 14)) / 86400000 / 29.530588853) % 1 + 1) % 1;
 
+const HOUR = 3600000;
+
 class WeatherStation5107Card extends HTMLElement {
   static getStubConfig() { return {}; }
   static getConfigForm() {
@@ -182,6 +188,7 @@ class WeatherStation5107Card extends HTMLElement {
   setConfig(config) {
     this._config = config || {};
     this._hassSeen = null;
+    this._earlier = this._asked = null;
     if (this._hass) this.hass = this._hass;
   }
 
@@ -193,6 +200,7 @@ class WeatherStation5107Card extends HTMLElement {
     if (!this._config) return;
     if (!this._root) this._build();
     const ids = this._find(hass);
+    this._askEarlier(ids.pressure);
     // Redraw only when one of our own readings, or the sun, has changed.
     const seen = [...Object.values(ids), "sun.sun"].map((id) => hass.states[id]);
     if (this._hassSeen?.length === seen.length && seen.every((s, i) => s === this._hassSeen[i])) return;
@@ -216,6 +224,37 @@ class WeatherStation5107Card extends HTMLElement {
     return ids;
   }
 
+  /** Every five minutes, look up what the pressure was three hours ago. */
+  async _askEarlier(id) {
+    const now = Date.now(), start = now - 3 * HOUR;
+    if (!id || !this._hass.callWS || (this._asked?.id === id && now - this._asked.at < 300000)) return;
+    const asked = this._asked = { id, at: now };
+    let earlier = null;
+    try {
+      const past = await this._hass.callWS({
+        type: "history/history_during_period", start_time: new Date(start).toISOString(),
+        entity_ids: [id], minimal_response: true, no_attributes: true,
+      });
+      const first = (past[id] || []).find((p) => !Number.isNaN(parseFloat(p.s)));
+      // The first one may have been set before the three hours began.
+      earlier = { value: first ? parseFloat(first.s) : NaN, at: first ? Math.max(start, (first.lu || 0) * 1000) : now };
+    } catch (err) { /* No history in this Home Assistant, so no barometer tile. */ }
+    if (this._asked !== asked) return;
+    this._earlier = earlier;
+    if (this._ids) this._draw();
+  }
+
+  /** Rising, Falling or Steady over three hours, or "" when it's too soon to tell. */
+  _trend() {
+    const s = this._state("pressure"), now = s ? parseFloat(s.state) : NaN;
+    if (Number.isNaN(now) || !this._earlier) return "";
+    const { value, at } = this._earlier, hours = Math.min(3, (Date.now() - at) / HOUR);
+    // Under an hour is too short. A huge jump means the unit was changed.
+    if (!(hours >= 1) || Math.abs(now / value - 1) > 0.15) return "";
+    const change = (now - value) * (this._num("pressure") / now) * (3 / hours);
+    return Math.abs(change) < 1 ? "Steady" : change > 0 ? "Rising" : "Falling";
+  }
+
   _build() {
     this._root = this.attachShadow({ mode: "open" });
     this._root.innerHTML = `<style>${STYLE}</style><ha-card>
@@ -237,6 +276,7 @@ class WeatherStation5107Card extends HTMLElement {
     tile("wind", "compass", "Wind", "wind_speed");
     tile("rain", "rain", "Rain today", "rain_24h");
     tile("pressure", "gauge", "Pressure", "pressure");
+    tile("trend", "trend", "Barometer", "pressure");
     tile("uv", "uv", "UV index", "uv_index");
     this._$(".hero").addEventListener("click", () => this._more("outdoor_temperature"));
   }
@@ -311,6 +351,11 @@ class WeatherStation5107Card extends HTMLElement {
     set("wind", this._text("wind_speed"), both(dir && `From ${dir}`, gusts && `gusts ${gusts}`));
     set("rain", this._text("rain_24h"), wet && hour ? `${hour} this hour` : "");
     set("pressure", this._text("pressure"));
+    const trend = this._trend();
+    set("trend", trend);
+    for (const word of ["Rising", "Falling", "Steady"]) {
+      this._$(`.${word.toLowerCase()}`).toggleAttribute("hidden", word !== trend);
+    }
     const uv = n("uv_index");
     set("uv", this._text("uv_index"), uv === null ? "" : uv < 3 ? "Low" : uv < 6 ? "Moderate" : uv < 8 ? "High" : uv < 11 ? "Very high" : "Extreme");
 
