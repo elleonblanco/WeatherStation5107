@@ -3,6 +3,12 @@
 Newest first. To get the latest, update **5107 Weather Station** in HACS, restart
 Home Assistant, and refresh your dashboard.
 
+## 0.6.0 (January 1, 2027)
+
+- A striped windsock takes the place of the compass in the card's meadow. It hangs
+  limp when it's calm and fills as the wind picks up. The sign still gives the
+  direction the wind is coming from.
+
 ## 0.5.0 (January 1, 2027)
 
 - A compass in the card's meadow points to where the wind is coming from, with

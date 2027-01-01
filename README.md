@@ -77,7 +77,8 @@ Edit a dashboard, choose **Add card**, and pick **5107 Weather Station**. If it
 isn't in the list after installing or updating, refresh the browser.
 
 The scene follows the station: day and night, the moon's phase, wind and rain.
-The compass in the meadow points to where the wind is coming from.
+The windsock blows the way the wind is going and fills as it picks up. The sign on
+its pole says where the wind is coming from.
 Snow is worked out from the station's rain and temperature. Tap a reading to see its history. The pictures above
 use sample readings.
 

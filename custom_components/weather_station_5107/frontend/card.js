@@ -48,6 +48,12 @@ const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
 // Scattered but steady, so the picture doesn't jump about on every update.
 const spot = (i, step, size) => ((i * step) % size) + ((i * 7) % 5);
 
+// Five stripes, each hung from the one before, so the sock can curl.
+const SOCK = [0, 1, 2, 3, 4].reduceRight((rest, i) => {
+  const a = 9 - i, b = 8 - i;
+  return `<g transform="translate(${i ? 9.5 : 1} 0)"><g class="seg s${i}"><path d="M0-${a}H1L10.5-${b}V${b}L1 ${a}H0z" fill="${i % 2 ? "#fff" : "#f0703c"}"/>${rest}</g></g>`;
+}, "");
+
 const SCENE = `
 <svg viewBox="0 0 480 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <g class="stars">${many(34, (i) => `<circle class="star" style="animation-delay:${-(i % 7) * 0.6}s" cx="${spot(i, 73, 476)}" cy="${spot(i, 41, 120)}" r="${0.7 + (i % 3) * 0.5}"/>`)}</g>
@@ -63,10 +69,9 @@ const SCENE = `
   <path class="hill mid" d="M0 205Q120 168 250 196T480 186V250H0z"/>
   <g transform="translate(62 214)"><path d="M-4 0 -2-34h5L5 0z" fill="#8a5a3b"/><g class="tree"><circle cx="0" cy="-52" r="25"/><circle cx="-18" cy="-39" r="16"/><circle cx="19" cy="-38" r="17"/>
     <g fill="#ee5d50"><circle cx="-10" cy="-55" r="3"/><circle cx="12" cy="-44" r="3"/><circle cx="3" cy="-66" r="3"/><circle cx="-20" cy="-37" r="3"/></g></g></g>
-  <g class="post" transform="translate(127 156)" text-anchor="middle" font-weight="700"><path d="M0 24V66" stroke="#8a5a3b" stroke-width="5" stroke-linecap="round"/>
-    <circle r="27" fill="#fff6dc" stroke="#e0a83a" stroke-width="3.5"/><g font-size="9" fill="#7a5a18"><text y="-16">N</text><text x="19.5" y="3.2">E</text><text y="22.5">S</text><text x="-19" y="3.2">W</text></g>
-    <g class="from"><path d="M0-14 5 1h-10z" fill="#ee5d50"/><path d="M0 14 5-1h-10z" fill="#8aa1ad"/></g><circle r="2.5" fill="#17405c"/>
-    <rect x="-18" y="33" width="36" height="16" rx="4" fill="#fff6dc" stroke="#e0a83a" stroke-width="2"/><text class="point" y="45.2" font-size="11.5" fill="#17405c"></text></g>
+  <g class="post" transform="translate(130 139)"><path d="M0-11V81" stroke="#e8eef1" stroke-width="4" stroke-linecap="round"/><circle cy="-12" r="3" fill="#ffc857"/>
+    <g class="sock">${SOCK}</g>
+    <rect x="-18" y="50" width="36" height="16" rx="4" fill="#fff6dc" stroke="#e0a83a" stroke-width="2"/><text class="point" y="62.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#17405c"></text></g>
   <g transform="translate(222 212)"><path d="M0 0V-72" stroke="#e8eef1" stroke-width="4" stroke-linecap="round"/><path d="M-18-52h36" stroke="#e8eef1" stroke-width="3"/>
     <rect x="12" y="-52" width="12" height="15" rx="3" fill="#fff"/><path d="M14-47h8M14-43h8" stroke="#a9bac4" stroke-width="1.5"/>
     <g class="vane" ><path d="M-28-60h18" stroke="#ee5d50" stroke-width="3" stroke-linecap="round"/><path d="m-32-60 7-5v10z" fill="#ee5d50"/><path d="m-12-66 7 6-7 6z" fill="#ee5d50"/></g>
@@ -137,7 +142,8 @@ button:focus-visible{outline:3px solid #ffc857;outline-offset:2px;border-radius:
 .note{font-size:12px;color:var(--secondary-text-color,#5b7383)}
 [hidden]{display:none!important}
 .needle,.dial{transition:transform 1s;transform-origin:24px 24px}.dial{transform-origin:24px 25px}
-.vane{transform-origin:0 -60px;transition:transform 1s}.from{transform-origin:0 0;transition:transform 1s}
+.vane{transform-origin:0 -60px;transition:transform 1s}.sock{transform-origin:0 0;transition:transform 1s}
+.seg{transform-origin:0 0;--bend:calc(var(--limp,70deg)*.11);transform:rotate(var(--bend));transition:transform 1s}.s0{--bend:calc(var(--limp,70deg)*.56)}
 @container (max-width:340px){.title,.feels{font-size:12px}.tiles{grid-template-columns:1fr 1fr}.tile{flex-direction:column;align-items:flex-start;gap:4px}}
 @media (prefers-reduced-motion:no-preference){
 .rays{transform-origin:392px 52px;animation:turn 40s linear infinite}
@@ -146,6 +152,7 @@ button:focus-visible{outline:3px solid #ffc857;outline-offset:2px;border-radius:
 .spin{animation:turn var(--spin,0s) linear infinite}
 .tree{transform-origin:0 -34px;animation:sway var(--sway,5s) ease-in-out infinite alternate}
 .flower{transform-origin:0 0;animation:sway var(--sway,5s) ease-in-out infinite alternate}
+.seg{animation:flutter var(--flap,2s) ease-in-out infinite alternate}.s1{animation-delay:-.2s}.s2{animation-delay:-.4s}.s3{animation-delay:-.6s}.s4{animation-delay:-.8s}
 .star{animation:twinkle 3.6s infinite}.fly{animation:glow 4.2s infinite}
 .smoke circle{transform-box:fill-box;transform-origin:center;animation:puff 5s linear infinite}.smoke circle:nth-child(2){animation-delay:-1.7s}.smoke circle:nth-child(3){animation-delay:-3.3s}
 .tail{transform-origin:113px 59px;animation:sway 2.2s ease-in-out infinite alternate}
@@ -158,6 +165,7 @@ button:focus-visible{outline:3px solid #ffc857;outline-offset:2px;border-radius:
 @keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 @keyframes drift{from{transform:translateX(-9px)}to{transform:translateX(13px)}}
 @keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+@keyframes flutter{from{transform:rotate(calc(var(--bend) - 3deg))}to{transform:rotate(calc(var(--bend) + 3deg))}}
 @keyframes twinkle{50%{opacity:.25}}
 @keyframes glow{0%,100%{opacity:0;transform:translate(0,0)}50%{opacity:1;transform:translate(9px,-12px)}}
 @keyframes puff{from{transform:translate(0,0) scale(.5);opacity:.9}to{transform:translate(20px,-42px) scale(1.5);opacity:0}}
@@ -355,6 +363,9 @@ class WeatherStation5107Card extends HTMLElement {
       snow ? "snowy" : wet && "rainy", temp !== null && temp < 10 && "cold", temp !== null && temp > 14 && "warm",
       gust >= 30 && "windy", asleep && "asleep"].filter(Boolean).join(" ");
     scene.style.setProperty("--spin", wind > 0 ? `${Math.max(0.35, 9 / Math.sqrt(wind) - 0.8).toFixed(2)}s` : "0s");
+    // Limp when calm, straight out from about 28 km/h (15 knots), like a real one.
+    scene.style.setProperty("--limp", `${(78 * (1 - Math.min(1, Math.sqrt(wind / 28)))).toFixed(0)}deg`);
+    scene.style.setProperty("--flap", `${Math.max(0.3, 2.2 - wind / 15).toFixed(2)}s`);
     scene.style.setProperty("--sway", `${Math.max(0.7, 5 - gust / 10).toFixed(2)}s`);
     this._$(".moonlit").setAttribute("d", moonPath(moonPhase(Date.now())));
 
@@ -391,8 +402,10 @@ class WeatherStation5107Card extends HTMLElement {
     this._$(".post").toggleAttribute("hidden", point < 0);
     if (point >= 0) {
       this._$(".point").textContent = dir;
-      this._$(".from").style.transform = `rotate(${point * 22.5}deg)`;
-      // These all point to where the wind comes from. The vane is seen side on.
+      // The sock blows away from the wind, east to the right, and looks shorter when it's coming or going.
+      const across = -Math.sin(point * Math.PI / 8), side = across < -0.01 ? -1 : 1;
+      this._$(".sock").style.transform = `scaleX(${(side * Math.max(0.6, Math.abs(across))).toFixed(2)})`;
+      // The needle and the vane point to where the wind comes from. The vane is seen side on.
       this._$(".needle").style.transform = `rotate(${point * 22.5}deg)`;
       this._$(".vane").style.transform = point > 0 && point < 8 ? "scaleX(-1)" : "";
     }
