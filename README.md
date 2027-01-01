@@ -160,6 +160,10 @@ Don't run both at once.
 The integration and card run on a real 5107 in Home Assistant. Indoor and outdoor
 temperature, humidity and light winds agree with the station's own screen.
 
+**Station firmware:** working on main module 3.0.22 and MCU module 1.0.0, checked
+January 1, 2027. To see yours, open the station in the Tuya app, tap the pencil,
+and choose **Device Update**.
+
 **Not confirmed yet:** rain, pressure and UV, and wind on a properly windy day.
 Their numbering comes from two sister models listed in
 [tuya-local](https://github.com/make-all/tuya-local). If wind reads ten times too
